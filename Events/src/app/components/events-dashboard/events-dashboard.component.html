@@ -1,0 +1,52 @@
+<main class="dashboard">
+  <div class="dashboard-content">
+    <h1 class="selected-date">{{ selectedDateForDisplay | date: 'EEEE d MMMM y' : '' : 'it-IT' }}</h1>
+
+    <section class="dashboard-section" aria-labelledby="daily-events-heading">
+      <ng-container *ngIf="selectedEvents$ | async as events">
+        <p *ngIf="events.length === 0" class="empty-message">
+          Nessun evento per questa data.
+        </p>
+
+        <div *ngIf="events.length > 0" class="event-grid">
+          <mat-card *ngFor="let event of events" class="event-card">
+            <mat-card-title>{{ event.description }}</mat-card-title>
+            <mat-card-subtitle>{{ event.type }}</mat-card-subtitle>
+          </mat-card>
+        </div>
+      </ng-container>
+    </section>
+
+    <section class="dashboard-section" aria-labelledby="monthly-summary-heading">
+      <h2 id="monthly-summary-heading">
+        Riepilogo di {{ selectedDateForDisplay | date: 'MMMM y' : '' : 'it-IT' }}
+      </h2>
+
+      <ng-container *ngIf="monthlySummary$ | async as summary">
+        <p class="monthly-total">Totale eventi: {{ summary.total }}</p>
+
+        <p *ngIf="summary.categories.length === 0" class="empty-message">
+          Nessun evento registrato per questo mese.
+        </p>
+
+        <div *ngIf="summary.categories.length > 0" class="summary-grid">
+          <mat-card *ngFor="let category of summary.categories" class="summary-card">
+            <mat-card-subtitle>{{ category.type }}</mat-card-subtitle>
+            <mat-card-title>{{ category.count }}</mat-card-title>
+          </mat-card>
+        </div>
+      </ng-container>
+    </section>
+  </div>
+
+  <aside class="calendar-column" aria-label="Calendario">
+    <mat-card class="calendar-card">
+      <mat-calendar
+        [selected]="selectedDate"
+        [startAt]="selectedDate"
+        [dateClass]="eventDateClass"
+        (selectedChange)="onDateSelected($event)">
+      </mat-calendar>
+    </mat-card>
+  </aside>
+</main>
