@@ -1,0 +1,19 @@
+<mat-toolbar color="primary">
+    <button mat-button class="app-sidenav-toogle" (click)="toogleSidenav.emit()">
+        <mat-icon>menu</mat-icon>
+    </button>
+     
+    
+    <span class="example-spacer"></span>
+     
+    <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Scegli una voce dal menu">
+        <mat-icon>more_vert</mat-icon>
+      </button>
+      <mat-menu #menu="matMenu">
+       
+        <button mat-menu-item (click)="this.openEventsDialog()">
+          <mat-icon>event</mat-icon>
+          <span>Nuovo Evento</span>
+        </button>
+      </mat-menu>
+</mat-toolbar>

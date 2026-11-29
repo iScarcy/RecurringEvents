@@ -1,0 +1,12 @@
+
+<h2>{{this.mainLabel}}</h2>
+
+<div fxLayout="row wrap" fxLayoutGap="16px grid">
+  <app-event 
+      fxFlex="25%"
+      fxFlex.xs="100%"
+      fxFlex.sm="33%"
+    *ngFor="let evn of (this.events$ | async)?.events" [event]="evn" (changeDateEmitter)="changeDateEmitterListener($event)">
+
+  </app-event>
+</div>

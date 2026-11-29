@@ -1,0 +1,77 @@
+.dashboard {
+  display: grid;
+  gap: 32px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.9fr);
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 24px 32px;
+}
+
+.dashboard-content {
+  min-width: 0;
+}
+
+.selected-date {
+  margin: 0 0 20px;
+  text-align: left;
+  text-transform: capitalize;
+}
+
+.calendar-column {
+  align-self: start;
+}
+
+.calendar-card {
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.dashboard-section {
+  margin-top: 32px;
+}
+
+.dashboard-section h2 {
+  margin-bottom: 16px;
+}
+
+.empty-message {
+  color: rgba(0, 0, 0, 0.6);
+  padding: 16px 0;
+}
+
+.monthly-total {
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.event-grid,
+.summary-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.event-card,
+.summary-card {
+  padding: 16px;
+}
+
+.summary-card mat-card-title {
+  font-size: 28px;
+}
+
+@media (max-width: 850px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 0 16px 24px;
+  }
+
+  .calendar-column {
+    grid-row: 1;
+  }
+
+  .selected-date {
+    text-align: center;
+  }
+}

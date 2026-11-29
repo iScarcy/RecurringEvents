@@ -1,0 +1,26 @@
+/* You can add global styles to this file, and also import other style files */
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+.calendar-card .mat-calendar-body-cell.event-day .mat-calendar-body-cell-content {
+  position: relative;
+  overflow: visible;
+}
+
+.calendar-card .mat-calendar-body-cell.event-day .mat-calendar-body-cell-content::after {
+  align-items: center;
+  background: #d32f2f;
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  font-size: 10px;
+  font-weight: 600;
+  height: 17px;
+  justify-content: center;
+  line-height: 1;
+  position: absolute;
+  right: -9px;
+  top: -7px;
+  width: 17px;
+}
