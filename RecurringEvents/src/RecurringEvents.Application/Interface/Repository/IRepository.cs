@@ -8,10 +8,10 @@ public interface IRepository<T> where T : class
    
 {
     Task<IEnumerable<T>> GetAll();
-
+    
     Task<T> GetByID(int ID) ;
 
-    Task<T> GetValueAsync(string key, string value);
+    Task<IEnumerable<T>> Where(string key, string value);
 
     Task<T> Insert(T entity);
 

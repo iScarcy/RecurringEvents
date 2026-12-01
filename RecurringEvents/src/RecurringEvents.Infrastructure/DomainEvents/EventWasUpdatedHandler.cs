@@ -26,7 +26,7 @@ public class EventWasUpdatedHandler : IRequestHandler<EventWasUpdated>
                 throw new Exception("EventType not found");
             }
             
-            Event envt = _dbContext.Events.Where(x => x.EventID == request.EventID).FirstOrDefault();
+            Event envt = _dbContext.Events.Where(x => x.EventID == request.EventID && x.EventType == eventTypes.ID).FirstOrDefault();
             if(envt == null)
             {
                 throw new Exception("Event not found");

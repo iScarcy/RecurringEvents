@@ -13,14 +13,19 @@ namespace RecurringEvents.Application.DomainEvents
     public class EventWasCreated : IRequest
     {
       //  public EventType eventType {get;}
-        public string EventID {get;} = Guid.NewGuid().ToString();
+        public string EventID {get;} = string.Empty;
         public string EventType {get;} = string.Empty;
       
         public DateTime DateEvent  {get;}
         public string Description   {get;} = string.Empty;
         
-        public EventWasCreated(string eventType, DateTime dateEvent, string description)
+        public EventWasCreated(string eventID, string eventType, DateTime dateEvent, string description)
         {
+            if (string.IsNullOrWhiteSpace(eventID))
+            {
+               throw new ArgumentNullException($"{nameof(eventID)} is null");
+            }
+            this.EventID = eventID;
             this.EventType = eventType;
             this.DateEvent = dateEvent;
             this.Description = description;

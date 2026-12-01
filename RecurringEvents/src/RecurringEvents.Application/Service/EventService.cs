@@ -27,14 +27,20 @@ namespace RecurringEvents.Application.Service
             return await _repository.Insert(eventToCreate);  
         }
 
-        public Task DeleteEvent(string objID)
+        public async Task DeleteEvent(string objID, int eventTypeID)
         {
-            var eventItem = _repository.GetValueAsync("EventID", objID)?.Result;
+            var eventItem = await _repository.Where("EventID", objID);
             if (eventItem == null)
             {
                 throw new Exception("Evento non trovato");
             }
-            return _repository.Delete("EventID", objID);
+            var item = eventItem.Where(x => x.EventType == eventTypeID).FirstOrDefault();
+            if(item == null)
+            {
+                throw new Exception($"Tipo evento con ID ${eventTypeID} non trovato per l'evento ${objID}");
+            }
+            
+            await _repository.Delete("ID", item.ID.ToString());
         }
 
       
@@ -51,29 +57,41 @@ namespace RecurringEvents.Application.Service
             return eventTypes;
         }
 
-        public Task UpdateEvent(string objID, Event eventToUpdate)
+        public async Task UpdateEvent(string objID, int eventTypeID, Event eventToUpdate)
         {
-             var eventItem = _repository.GetValueAsync("EventID", objID)?.Result;
-             if(eventItem == null)
-             {
-                 throw new Exception("Evento non trovato");
-             }
-             
-             eventItem.DateEvent = eventToUpdate.DateEvent;
-             eventItem.Description = eventToUpdate.Description;
-             eventItem.EventType = eventToUpdate.EventType;
-
-             return _repository.Update(eventItem);
-        }
-
-        Task<RecurringEvent> IRecurringEventService.GetEventByID(string objID)
-        {
-            var eventItem = _recurringEventRepository.GetValueAsync("EventID", objID)?.Result;
-            if(eventItem == null)
+            var eventItem = await _repository.Where("EventID", objID);
+            if (eventItem == null)
             {
                 throw new Exception("Evento non trovato");
             }
-            return Task.FromResult(eventItem);
+            var item = eventItem.Where(x => x.EventType == eventTypeID).FirstOrDefault();
+            if(item == null)
+            {
+                throw new Exception($"Tipo evento con ID ${eventTypeID} non trovato per l'evento ${objID}");
+            }
+             
+             item.DateEvent = eventToUpdate.DateEvent;
+             item.Description = eventToUpdate.Description;
+             item.EventType = eventToUpdate.EventType;
+
+            await _repository.Update(item);
+        }
+
+        async Task<IEnumerable<RecurringEvent>> IRecurringEventService.Where(string objID, int? eventTypeID)
+        {
+            
+            var eventItems = await _recurringEventRepository.Where("EventID", objID);
+            if(eventItems == null)
+            {
+                throw new Exception("Evento non trovato");
+            }
+
+            if (eventTypeID.HasValue)
+            {
+                return eventItems.Where(x => x.EventTypeID == eventTypeID.Value);
+            }
+            
+            return eventItems;
         }
         /*
 public async Task<IEnumerable<RecurringEvent>> GetEventsByDays(DateRange days)

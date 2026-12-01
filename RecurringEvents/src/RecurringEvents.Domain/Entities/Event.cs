@@ -5,6 +5,7 @@ namespace RecurringEvents.Domain.Entities;
 [Table("Events")]
 public class Event
 {
+   public int ID {get; set;}
    public string EventID { get; set; } = string.Empty;
    public int EventType { get; set; }
    public DateTime DateEvent { get; set; }

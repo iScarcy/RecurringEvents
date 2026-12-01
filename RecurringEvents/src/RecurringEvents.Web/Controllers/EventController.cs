@@ -40,12 +40,12 @@ namespace RecurringEvents.Web.Controllers
         }
     }
             
-        [HttpGet("{objID}")]
-        public async Task<ActionResult> GetEventByID(string objID)
+        [HttpGet("{objID}/{eventTypeID:int?}")]
+        public async Task<ActionResult> GetEventByID(string objID, int? eventTypeID = null)
         {
             try
             {
-                var eventItem = await _eventService.GetEventByID(objID);
+                var eventItem = await _eventService.Where(objID,eventTypeID);
                 return Ok(eventItem);
             }
             catch (Exception ex)
@@ -99,11 +99,11 @@ namespace RecurringEvents.Web.Controllers
         /// <param name="eventToUpdate"></param>
         /// <returns></returns>
         [HttpPatch]
-        public async Task<ActionResult> UpdateEvent(string objID, Event eventToUpdate)
+        public async Task<ActionResult> UpdateEvent(string objID, int eventTypeID, Event eventToUpdate)
         {
             try
             {
-                await _eventService.UpdateEvent(objID, eventToUpdate);
+                await _eventService.UpdateEvent(objID,eventTypeID, eventToUpdate);
                 return Ok();
             }
             catch (Exception ex)
@@ -117,12 +117,12 @@ namespace RecurringEvents.Web.Controllers
     /// </summary>
     /// <param name="objID"></param>
     /// <returns></returns>
-        [HttpDelete("{objID}")]
-        public async Task<ActionResult> DeleteEvent(string objID)
+        [HttpDelete]
+        public async Task<ActionResult> DeleteEvent(string objID, int eventTypeID)
         {
             try
             {
-                await _eventService.DeleteEvent(objID);
+                await _eventService.DeleteEvent(objID, eventTypeID);
                 return Ok();
             }
             catch (Exception ex)

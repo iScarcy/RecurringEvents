@@ -41,7 +41,7 @@ public class RecurringEventController : ControllerBase
     public Task EventWasCreated(EventRequest request)
     {        
         
-        EventWasCreated eventWasCreated = new EventWasCreated(request.EventTypeDescription,  request.DateEvent, request.Description);
+        EventWasCreated eventWasCreated = new EventWasCreated(request.EventID, request.EventTypeDescription,  request.DateEvent, request.Description);
         return _mediator.Send(eventWasCreated);
     }
 
