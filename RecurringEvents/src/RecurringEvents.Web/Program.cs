@@ -22,7 +22,9 @@ string Service_URL =  builder.Configuration["AppSettings:Service_URL"] ;
 
  
 // Add services to the container.
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(EventWasCreatedHandler).Assembly));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(EventWasUpdatedHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(SystemWasStartedHandler).Assembly));
 
 //builder.Services.AddMediatR(typeof(PersonWasCreatedHandler));
 builder.Services.AddControllers(options =>

@@ -30,10 +30,19 @@ public class RecurringEventController : ControllerBase
         
     }
 
-   
+    /// <summary>
+    /// Evento invocato quando il sistema si avvia per estrarre gli eventi da giorno in poi
+    /// </summary>
+    /// <returns></returns>
+   [HttpGet("SystemWasStared")]
+   public Task<IEnumerable<Event>> SystemWasStarted()
+    {
+       SystemWasStarted dataEvent = new SystemWasStarted();
+       return _mediator.Send(dataEvent);
+    }
   
     /// <summary>
-    /// Evento invocato quando il sistema si avvia per estrarre gli eventi del giorno
+    /// Evento invocato quando è stato creato un evento
     /// </summary>
     /// <param name="request"></param>
     /// <returns></returns>
@@ -45,6 +54,11 @@ public class RecurringEventController : ControllerBase
         return _mediator.Send(eventWasCreated);
     }
 
+    /// <summary>
+    /// Evento invocato quando un evento è aggiornato
+    /// </summary>
+    /// <param name="request"></param>
+    /// <returns></returns>
     [HttpPatch("EventWasUpdated")]
     public Task EventWasUpdated(EventRequest request)
     {        
