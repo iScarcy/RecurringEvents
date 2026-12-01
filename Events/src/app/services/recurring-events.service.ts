@@ -2,26 +2,27 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { IEvents } from '../models/interfaces/IEvents';
-import { baseAdressBookApiUrl, baseApiUrl, baseRecurringEventsApiUrl } from '../app.constant';
+import { AppConfigService } from '../app.constant';
 import { IDaysEvents } from '../models/interfaces/IDaysEvents';
 import { IChangeEventDate } from '../models/interfaces/IChangeEventDate';
 import { IChangeDateRequest } from '../models/requests/IChangeDataRequest';
 import { EventActionResult } from '../models/enums/eventActionResult';
-import { INewNamedayRequest } from '../models/requests/INewNamedayRequest';
+ 
 import { INewEventRequest } from '../models/requests/INewEventRequest';
 import { IEventsDto } from '../models/interfaces/IEventsDto';
+import { IEventType } from '../models/requests/IEventType';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RecurringEventsService {
   
-  constructor(private httpEvents: HttpClient) { }
+  constructor(private httpEvents: HttpClient, private config: AppConfigService) { }
 
   
 
   getEvents():Observable<IEvents[]>{
-    return this.httpEvents.get<IEventsDto[]>(baseApiUrl).pipe(
+    return this.httpEvents.get<IEventsDto[]>(this.config.baseApiUrl).pipe(
       map(events => events.map(event => ({codEvent: event.eventID, type:event.eventType, date: event.dateEvent, description: event.description, typeID: event.eventTypeID, entityTypeID: event.entityTypeID, eventActionResult: EventActionResult.None})))
     );
   }
@@ -33,7 +34,7 @@ export class RecurringEventsService {
       to: request.to
     }
     
-   return this.httpEvents.put<Array<IEventsDto>>(baseApiUrl+"days", body).pipe(
+   return this.httpEvents.put<Array<IEventsDto>>(this.config.baseApiUrl+"days", body).pipe(
      map(events => events.map(event => ({codEvent: event.eventID, type:event.eventType, date: event.dateEvent, description: event.description, typeID: event.eventTypeID, entityTypeID: event.entityTypeID, eventActionResult: EventActionResult.None})))
     );
   }
@@ -41,7 +42,7 @@ export class RecurringEventsService {
   
   changeEventDate(request: IChangeEventDate){
    
-    let api : string = baseApiUrl+"ChangeEventDate";    
+    let api : string = this.config.baseApiUrl+"ChangeEventDate";
 
     const body = {
       newDataEvent: request.dateEvent,
@@ -51,13 +52,16 @@ export class RecurringEventsService {
    return this.httpEvents.patch<IChangeDateRequest>(api, body);
   } 
 
-  addNameDay(request:INewNamedayRequest){
-    
-     return this.httpEvents.post(baseRecurringEventsApiUrl+"NameDayWasCreated", request);
+  getEventTypes():Observable<IEventType[]>{
+    return this.httpEvents.get<IEventType[]>(this.config.baseApiUrl+"types").pipe(
+      map(types => types
+        .filter(type => type.entityType == null)
+        .map(type => ({id: type.id, eventType: type.eventType, entityType: type.entityType, recurring: type.recurring})))
+    );
   }
 
   addEvent(request:INewEventRequest){
     
-    return this.httpEvents.post(baseRecurringEventsApiUrl+"EventWasCreated", request);
+    return this.httpEvents.post(this.config.baseApiUrl, request);
  }
 }

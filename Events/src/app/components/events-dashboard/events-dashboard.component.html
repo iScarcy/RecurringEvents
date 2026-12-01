@@ -10,7 +10,7 @@
 
         <div *ngIf="events.length > 0" class="event-grid">
           <mat-card *ngFor="let event of events" class="event-card">
-            <mat-card-title>{{ event.description }}</mat-card-title>
+            <mat-card-title>{{ event.description }} -  {{ event.date| date: 'HH:mm' }}</mat-card-title>
             <mat-card-subtitle>{{ event.type }}</mat-card-subtitle>
           </mat-card>
         </div>

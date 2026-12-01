@@ -1,6 +1,8 @@
 export interface INewEventRequest{
+
+    eventID: string,
     eventType: number,
-    dateEvent: Date,
+    dateEvent: string,
     description: string,
     
 }

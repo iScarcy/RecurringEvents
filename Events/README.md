@@ -14,6 +14,10 @@ Run `ng generate component component-name` to generate a new component. You can 
 
 Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
 
+## Runtime configuration
+
+API and management URLs are loaded from `src/assets/app-config.json` when the application starts. To change them after building, replace `assets/app-config.json` in the deployed output; no application rebuild is needed. The JSON file must contain all five URL properties shown in the checked-in example.
+
 ## Running unit tests
 
 Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).

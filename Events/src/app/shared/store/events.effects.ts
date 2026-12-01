@@ -15,9 +15,7 @@ import {
   IEventTypeRequestModel,
   IEventTypeStoreRequestModel,
 } from './events.model';
-import { EventActionResult } from 'src/app/models/enums/eventActionResult';
-import { AndressbookService } from 'src/app/services/andressbook.service';
- 
+
 
 @Injectable()
 export class EventEffects {
@@ -109,7 +107,6 @@ export class EventEffects {
 */
   constructor(
     private action$: Actions,
-    private eventService: RecurringEventsService,
-    private addressbookService: AndressbookService   
+    private eventService: RecurringEventsService   
   ) {}
 }

@@ -1,4 +1,4 @@
-import { LOCALE_ID, NgModule, isDevMode } from '@angular/core';
+import { APP_INITIALIZER, LOCALE_ID, NgModule, isDevMode } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { registerLocaleData } from '@angular/common';
 import localeIt from '@angular/common/locales/it';
@@ -25,12 +25,12 @@ import { EventEffects } from './shared/store/events.effects';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ConfirmComponent } from './components/dialog/confirm/confirm.component';
 import { EventsComponent } from './components/dialog/events/events.component'; 
-import { AndressbookService } from './services/andressbook.service';
- 
+
 import { provideRouterStore, routerReducer, StoreRouterConnectingModule } from '@ngrx/router-store';
 import { CustomSerializer } from './shared/store/Router/CustomSerializer';
  
 import { AppState } from './shared/store/Global/App.state';
+import { AppConfigService, initializeAppConfig } from './app.constant';
 
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
 
@@ -74,6 +74,12 @@ registerLocaleData(localeIt);
   providers: [
     { provide: LOCALE_ID, useValue: 'it-IT' },
      { provide: MAT_DATE_LOCALE, useValue: 'it-IT' },
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initializeAppConfig,
+      deps: [AppConfigService],
+      multi: true
+    },
 
   {
     provide: DateAdapter,

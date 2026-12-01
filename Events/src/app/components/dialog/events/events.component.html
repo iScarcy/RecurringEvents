@@ -2,6 +2,16 @@
 <mat-dialog-content>
     <div class="dialog-container dialog-responsive">
         <mat-form-field appearance="fill">
+            <mat-label>Tipo evento</mat-label>
+            <mat-select [formControl]="FC_eventType" required>
+                <mat-option *ngFor="let eventType of eventTypes" [value]="eventType.id">
+                    {{eventType.eventType}}
+                </mat-option>
+            </mat-select>
+            <mat-error>Il tipo di evento è obbligatorio</mat-error>
+        </mat-form-field>
+        <p *ngIf="eventTypesError" role="alert">{{eventTypesError}}</p>
+        <mat-form-field appearance="fill">
             <mat-label>Descrizione evento</mat-label>
             <input matInput [formControl] = "FC_eventDescr" required minlength="10" maxlength="400"/>        
             <mat-error>{{getErrorMessage()}}</mat-error>
@@ -13,6 +23,11 @@
             <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-datepicker #picker></mat-datepicker>
             <mat-error>{{getErrorDataMessage()}}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+            <mat-label>Ora</mat-label>
+            <input matInput type="time" [formControl]="FC_time" required>
+            <mat-error>L'ora è obbligatoria</mat-error>
         </mat-form-field>
     </div>
 </mat-dialog-content>
