@@ -27,7 +27,7 @@ using var connection = await factory.CreateConnectionAsync();
 using var channel = await connection.CreateChannelAsync();
     
 await channel.QueueDeclareAsync(queue: optsRabbitSettings.EventQueue, durable: true, exclusive: false,
-    autoDelete: false, arguments: new Dictionary<string, object?> { { "x-queue-type", "quorum" } });
+    autoDelete: false, arguments: new Dictionary<string, object?> { { "x-queue-type", "classic" } });
 
 await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false);
 
@@ -38,18 +38,13 @@ consumer.ReceivedAsync += async (model, ea) =>
 {
     byte[] body = ea.Body.ToArray();
     var message = Encoding.UTF8.GetString(body);
+    var routingKey = ea.RoutingKey;
     Console.WriteLine($" [x] Received {message}");
+    Console.WriteLine($" [x] Routing key: {routingKey}");
 
     var msg = JsonSerializer.Deserialize<Message>(message);
-     Console.WriteLine($" [x] Service: {msg?.service}, Action: {msg?.action}");   
-    var content = msg?.content;
-
-    if (content != null)
-    {
-        var contentType = content.GetType().Name;
-        
-        Console.WriteLine($" [x] Content type: {contentType}");
-    } 
+    Console.WriteLine($" [x] Message ID: {msg?.MessageId}, Timestamp: {msg?.Timestamp}");
+    Console.WriteLine($" [x] Event: {msg?.Data.EventId}, Person: {msg?.Data.PersonId}");
    
     int dots = message.Split('.').Length - 1;
     await Task.Delay(dots * 1000);

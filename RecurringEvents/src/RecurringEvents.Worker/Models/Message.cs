@@ -1,15 +1,15 @@
 using System.Text.Json.Serialization;
-using RecurringEvents.Worker.Models.Type;
 
 namespace RecurringEvents.Worker.Models;
 
 public class Message
 {
-    [JsonConverter(typeof(JsonStringEnumConverter))]
-    public ServiceType service { get; set; }
-     [JsonConverter(typeof(JsonStringEnumConverter))]
-    public ActionType action { get; set; }
-    public MessageContent content { get; set; } = new MessageContent();
-}
+    [JsonPropertyName("messageId")]
+    public required Guid MessageId { get; set; }
 
- 
+    [JsonPropertyName("timestamp")]
+    public required DateTimeOffset Timestamp { get; set; }
+
+    [JsonPropertyName("data")]
+    public required MessageData Data { get; set; }
+}
