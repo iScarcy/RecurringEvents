@@ -9,7 +9,8 @@ I progetti sotto `RecurringEvents/src` suddividono le responsabilità:
 - **Infrastructure**: accesso ai dati MySQL e handler che persistono gli eventi.
 - **Web**: API REST e configurazione del backend.
 - **Worker**: consumer RabbitMQ; usa MediatR per invocare gli handler
-  Infrastructure in base alla routing key.
+  Infrastructure in base alla routing key. Web e Worker inviano i log
+  strutturati ad Alloy via OTLP.
 
 Il worker gestisce le routing key `adressbook.event.created` e
 `adressbook.event.updated`. Il messaggio contiene `data.eventType`, oltre ai
@@ -28,6 +29,8 @@ registrare eventi. L'URL base delle API è caricato a runtime da
 - **RabbitMQ** riceve dal resto dell'ecosistema i messaggi elaborati dal
   worker.
 - **MySQL** è il database usato dai servizi Infrastructure.
+- **Grafana Alloy** riceve i log OTLP dai due processi backend e li inoltra
+  al sistema centralizzato.
 
 Le API disponibili e i relativi esempi sono elencati in
 [Esempi delle API](../api-examples.md).

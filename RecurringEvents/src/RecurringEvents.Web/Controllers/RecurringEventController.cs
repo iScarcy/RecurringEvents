@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 using MediatR;
 using models = RecurringEvents.Web.Models;
@@ -20,13 +21,17 @@ namespace RecurringEvents.Web.Controllers;
 public class RecurringEventController : ControllerBase
 {
     private readonly IMediator _mediator; 
+    private readonly ILogger<RecurringEventController> _logger;
     /// <summary>
     /// costruttori
     /// </summary>
     /// <param name="mediator"></param>
-    public RecurringEventController(IMediator mediator)
+    public RecurringEventController(
+        IMediator mediator,
+        ILogger<RecurringEventController> logger)
     {
         _mediator = mediator;
+        _logger = logger;
         
     }
 
@@ -35,10 +40,20 @@ public class RecurringEventController : ControllerBase
     /// </summary>
     /// <returns></returns>
    [HttpGet("SystemWasStared")]
-   public Task<IEnumerable<Event>> SystemWasStarted()
+   public async Task<IEnumerable<Event>> SystemWasStarted()
     {
-       SystemWasStarted dataEvent = new SystemWasStarted();
-       return _mediator.Send(dataEvent);
+        try
+        {
+            SystemWasStarted dataEvent = new SystemWasStarted();
+            var events = await _mediator.Send(dataEvent);
+            _logger.LogInformation("Loaded events after system startup.");
+            return events;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to load events after system startup.");
+            throw;
+        }
     }
   
     /// <summary>
@@ -47,11 +62,23 @@ public class RecurringEventController : ControllerBase
     /// <param name="request"></param>
     /// <returns></returns>
     [HttpPost("EventWasCreated")]
-    public Task EventWasCreated(EventRequest request)
+    public async Task EventWasCreated(EventRequest request)
     {        
-        
-        EventWasCreated eventWasCreated = new EventWasCreated(request.EventID, request.EventTypeDescription,  request.DateEvent, request.Description);
-        return _mediator.Send(eventWasCreated);
+        try
+        {
+            EventWasCreated eventWasCreated = new EventWasCreated(
+                request.EventID,
+                request.EventTypeDescription,
+                request.DateEvent,
+                request.Description);
+            await _mediator.Send(eventWasCreated);
+            _logger.LogInformation("Processed event-created request.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to process event-created request.");
+            throw;
+        }
     }
 
     /// <summary>
@@ -60,10 +87,22 @@ public class RecurringEventController : ControllerBase
     /// <param name="request"></param>
     /// <returns></returns>
     [HttpPatch("EventWasUpdated")]
-    public Task EventWasUpdated(EventRequest request)
+    public async Task EventWasUpdated(EventRequest request)
     {        
-        
-        EventWasUpdated eventWasUpdated = new EventWasUpdated(request.EventID, request.EventTypeDescription, request.DateEvent, request.Description);
-        return _mediator.Send(eventWasUpdated);
+        try
+        {
+            EventWasUpdated eventWasUpdated = new EventWasUpdated(
+                request.EventID,
+                request.EventTypeDescription,
+                request.DateEvent,
+                request.Description);
+            await _mediator.Send(eventWasUpdated);
+            _logger.LogInformation("Processed event-updated request.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to process event-updated request.");
+            throw;
+        }
     }
 }

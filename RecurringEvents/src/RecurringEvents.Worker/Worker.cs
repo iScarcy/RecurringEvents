@@ -1,5 +1,8 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Resources;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using RecurringEvents.Worker.Configurations;
@@ -32,9 +35,30 @@ var builder = new ConfigurationBuilder();
     services.AddMediatR(cfg =>
         cfg.RegisterServicesFromAssembly(typeof(EventWasCreatedHandler).Assembly));
     services.AddScoped<EventService>();
+    services.AddLogging(logging =>
+    {
+        logging.AddConsole();
+        logging.AddOpenTelemetry(options =>
+        {
+            var serviceName = Environment.GetEnvironmentVariable("OTEL_SERVICE_NAME")
+                ?? "recurring-events-worker";
+            options.SetResourceBuilder(
+                ResourceBuilder.CreateDefault().AddService(serviceName: serviceName));
+            options.IncludeFormattedMessage = true;
+            options.IncludeScopes = true;
+            options.ParseStateValues = true;
+            options.AddOtlpExporter();
+        });
+    });
     using var serviceProvider = services.BuildServiceProvider();
+    var logger = serviceProvider
+        .GetRequiredService<ILoggerFactory>()
+        .CreateLogger("RecurringEvents.Worker");
  
-    Console.WriteLine($"Connecting to RabbitMQ at {optsRabbitSettings.HostName}:{optsRabbitSettings.Port} with user {optsRabbitSettings.UserName}");    
+    logger.LogInformation(
+        "Connecting to RabbitMQ at {RabbitMqHost}:{RabbitMqPort}.",
+        optsRabbitSettings.HostName,
+        optsRabbitSettings.Port);
     var factory = new ConnectionFactory() { HostName = optsRabbitSettings.HostName, Port = optsRabbitSettings.Port, UserName = optsRabbitSettings.UserName, Password = optsRabbitSettings.Password, VirtualHost = "/" };
           
 using var connection = await factory.CreateConnectionAsync();
@@ -45,30 +69,47 @@ await channel.QueueDeclareAsync(queue: optsRabbitSettings.EventQueue, durable: t
 
 await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false);
 
-Console.WriteLine(" [*] Waiting for messages.");
+logger.LogInformation(
+    "Waiting for messages from {MessagingDestinationName}.",
+    optsRabbitSettings.EventQueue);
 
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (model, ea) =>
 {
-    byte[] body = ea.Body.ToArray();
-    var message = Encoding.UTF8.GetString(body);
-    var routingKey = ea.RoutingKey;
-    Console.WriteLine($" [x] Received {message}");
-    Console.WriteLine($" [x] Routing key: {routingKey}");
+    Guid? messageId = null;
+    try
+    {
+        byte[] body = ea.Body.ToArray();
+        var message = Encoding.UTF8.GetString(body);
+        var msg = JsonSerializer.Deserialize<Message>(message)
+            ?? throw new JsonException("The message payload is empty or invalid.");
+        messageId = msg.MessageId;
 
-    var msg = JsonSerializer.Deserialize<Message>(message)
-        ?? throw new JsonException("The message payload is empty or invalid.");
-    Console.WriteLine($" [x] Message ID: {msg.MessageId}, Timestamp: {msg.Timestamp}");
-    Console.WriteLine($" [x] Event: {msg.Data.EventId}, Person: {msg.Data.PersonId}");
+        logger.LogInformation(
+            "Received event message {MessagingMessageId} for {MessagingDestinationName} with routing key {RoutingKey}.",
+            messageId,
+            optsRabbitSettings.EventQueue,
+            ea.RoutingKey);
 
-    using var scope = serviceProvider.CreateScope();
-    var eventService = scope.ServiceProvider.GetRequiredService<EventService>();
-    await eventService.ProcessEventAsync(msg, ea.RoutingKey);
+        using var scope = serviceProvider.CreateScope();
+        var eventService = scope.ServiceProvider.GetRequiredService<EventService>();
+        await eventService.ProcessEventAsync(msg, ea.RoutingKey);
 
-    Console.WriteLine(" [x] Done");
-
-    // here channel could also be accessed as ((AsyncEventingBasicConsumer)sender).Channel
-    await channel.BasicAckAsync(deliveryTag: ea.DeliveryTag, multiple: false);
+        await channel.BasicAckAsync(deliveryTag: ea.DeliveryTag, multiple: false);
+        logger.LogInformation(
+            "Processed and acknowledged event message {MessagingMessageId}.",
+            messageId);
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(
+            ex,
+            "Failed to process RabbitMQ message {MessagingMessageId} from {MessagingDestinationName} with routing key {RoutingKey}.",
+            messageId,
+            optsRabbitSettings.EventQueue,
+            ea.RoutingKey);
+        throw;
+    }
 };
 
 await channel.BasicConsumeAsync(optsRabbitSettings.EventQueue, autoAck: false, consumer: consumer);

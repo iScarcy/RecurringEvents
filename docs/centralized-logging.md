@@ -93,6 +93,38 @@ OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=<ambiente>,service.version=<versione>
 ```
 
+### Backend .NET: Web e Worker
+
+I due entry point usano `Microsoft.Extensions.Logging` con l'exporter
+OpenTelemetry OTLP/HTTP verso Alloy. I log continuano a essere scritti su
+console; l'export avviene in batch e la chiusura del provider scarica i log
+accodati. Configurare separatamente il nome del servizio per ciascun processo:
+
+``` env
+# Processo Web
+OTEL_SERVICE_NAME=recurring-events-api
+
+# Processo Worker (impostare nel deployment del Worker)
+OTEL_SERVICE_NAME=recurring-events-worker
+
+# Valori comuni a entrambi i processi
+OTEL_EXPORTER_OTLP_ENDPOINT=http://<ALLOY_HOST>:4318
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=<ambiente>,service.version=<versione>
+```
+
+Le variabili standard dell'exporter configurano endpoint e protocollo. Se
+`OTEL_SERVICE_NAME` non è impostata, Web e Worker usano rispettivamente
+`recurring-events-api` e `recurring-events-worker`. Sostituire i placeholder
+con i valori dell'ambiente; non inserire l'host Alloy nel codice o nei file
+versionati.
+
+I controller registrano gli esiti delle operazioni e gli errori senza
+registrare i body. Il Worker registra l'avvio del consumer e l'elaborazione
+dei messaggi, includendo identificativo del messaggio, coda e routing key,
+ma non il payload. Gli identificativi sono attributi del log, non label
+Loki.
+
 ### Publisher Python
 
 Il publisher usa il modulo standard `logging` per scrivere in

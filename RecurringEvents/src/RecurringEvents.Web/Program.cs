@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.IdentityModel.Tokens;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Resources;
 using RecurringEvents.Application;
 
 using RecurringEvents.Infrastructure;
@@ -14,6 +16,19 @@ using RecurringEvents.Web;
 using RecurringEvents.Web.Swagger;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var serviceName = Environment.GetEnvironmentVariable("OTEL_SERVICE_NAME")
+    ?? "recurring-events-api";
+
+builder.Logging.AddOpenTelemetry(options =>
+{
+    options.SetResourceBuilder(
+        ResourceBuilder.CreateDefault().AddService(serviceName: serviceName));
+    options.IncludeFormattedMessage = true;
+    options.IncludeScopes = true;
+    options.ParseStateValues = true;
+    options.AddOtlpExporter();
+});
 
 var dbConnectionStrings = builder.Configuration["ConnectionStrings:DefaultConnection"];
 
@@ -73,6 +88,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+app.Logger.LogInformation("Starting recurring-events API.");
 
 // Configure the HTTP request pipeline.
 
