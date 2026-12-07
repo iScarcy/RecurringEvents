@@ -1,17 +1,20 @@
 ﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using RecurringEvents.Worker.Configurations;
+using RecurringEvents.Infrastructure;
+using RecurringEvents.Infrastructure.DomainEvents;
 using RecurringEvents.Worker.Models;
 using RecurringEvents.Worker.Service;
-using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 
 var builder = new ConfigurationBuilder();
 
     builder.SetBasePath(Directory.GetCurrentDirectory())
-    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+    .AddEnvironmentVariables();
 
     IConfiguration config = builder.Build();
    
@@ -19,6 +22,17 @@ var builder = new ConfigurationBuilder();
     var optsRabbitSettings = new RabbitSettings();
     var configRabbitSettings = config.GetSection("RabbitSettings");
     configRabbitSettings.Bind(optsRabbitSettings);
+
+    var connectionString = config.GetConnectionString("DefaultConnection")
+        ?? throw new InvalidOperationException(
+            "Connection string 'DefaultConnection' is not configured.");
+
+    var services = new ServiceCollection();
+    services.AddInfrastructure(connectionString);
+    services.AddMediatR(cfg =>
+        cfg.RegisterServicesFromAssembly(typeof(EventWasCreatedHandler).Assembly));
+    services.AddScoped<EventService>();
+    using var serviceProvider = services.BuildServiceProvider();
  
     Console.WriteLine($"Connecting to RabbitMQ at {optsRabbitSettings.HostName}:{optsRabbitSettings.Port} with user {optsRabbitSettings.UserName}");    
     var factory = new ConnectionFactory() { HostName = optsRabbitSettings.HostName, Port = optsRabbitSettings.Port, UserName = optsRabbitSettings.UserName, Password = optsRabbitSettings.Password, VirtualHost = "/" };
@@ -42,12 +56,14 @@ consumer.ReceivedAsync += async (model, ea) =>
     Console.WriteLine($" [x] Received {message}");
     Console.WriteLine($" [x] Routing key: {routingKey}");
 
-    var msg = JsonSerializer.Deserialize<Message>(message);
-    Console.WriteLine($" [x] Message ID: {msg?.MessageId}, Timestamp: {msg?.Timestamp}");
-    Console.WriteLine($" [x] Event: {msg?.Data.EventId}, Person: {msg?.Data.PersonId}");
-   
-    int dots = message.Split('.').Length - 1;
-    await Task.Delay(dots * 1000);
+    var msg = JsonSerializer.Deserialize<Message>(message)
+        ?? throw new JsonException("The message payload is empty or invalid.");
+    Console.WriteLine($" [x] Message ID: {msg.MessageId}, Timestamp: {msg.Timestamp}");
+    Console.WriteLine($" [x] Event: {msg.Data.EventId}, Person: {msg.Data.PersonId}");
+
+    using var scope = serviceProvider.CreateScope();
+    var eventService = scope.ServiceProvider.GetRequiredService<EventService>();
+    await eventService.ProcessEventAsync(msg, ea.RoutingKey);
 
     Console.WriteLine(" [x] Done");
 

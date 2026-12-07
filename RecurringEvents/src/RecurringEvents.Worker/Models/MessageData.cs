@@ -10,6 +10,9 @@ public class MessageData
     [JsonPropertyName("personId")]
     public required Guid PersonId { get; set; }
 
+    [JsonPropertyName("eventType")]
+    public required string EventType { get; set; }
+
     [JsonPropertyName("description")]
     public required string Description { get; set; }
 
