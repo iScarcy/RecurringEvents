@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using RecurringEvents.Application.Interface.Service;
@@ -52,6 +53,10 @@ namespace RecurringEvents.Web.Controllers
         {
             try
             {
+                _logger.LogInformation(
+                    "{Action} request parameters: {RequestParameters}",
+                    nameof(GetEventByID),
+                    JsonSerializer.Serialize(new { objID, eventTypeID }));
                 var eventItem = await _eventService.Where(objID,eventTypeID);
                 _logger.LogDebug("Retrieved events by identifier.");
                 return Ok(eventItem);
@@ -93,13 +98,17 @@ namespace RecurringEvents.Web.Controllers
         {
             try
             {
+                _logger.LogInformation(
+                    "{Action} request body: {RequestBody}",
+                    nameof(CreateEvent),
+                    JsonSerializer.Serialize(newEvent));
                 var createdEvent = await _eventService.CreateEvent(newEvent);
-                _logger.LogInformation("Created event.");
+                _logger.LogInformation($"{nameof(CreateEvent)}: {createdEvent}");
                 return Ok(createdEvent);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to create event.");
+                _logger.LogError(ex, $"Failed to {nameof(CreateEvent)}.");
                 return Problem(ex.Message);
             }
         }
@@ -116,6 +125,10 @@ namespace RecurringEvents.Web.Controllers
         {
             try
             {
+                _logger.LogInformation(
+                    "{Action} request parameters: {RequestParameters}",
+                    nameof(UpdateEvent),
+                    JsonSerializer.Serialize(new { objID, eventTypeID, eventToUpdate }));
                 await _eventService.UpdateEvent(objID,eventTypeID, eventToUpdate);
                 _logger.LogInformation("Updated event.");
                 return Ok();
@@ -137,6 +150,10 @@ namespace RecurringEvents.Web.Controllers
         {
             try
             {
+                _logger.LogInformation(
+                    "{Action} request parameters: {RequestParameters}",
+                    nameof(DeleteEvent),
+                    JsonSerializer.Serialize(new { objID, eventTypeID }));
                 await _eventService.DeleteEvent(objID, eventTypeID);
                 _logger.LogInformation("Deleted event.");
                 return Ok();

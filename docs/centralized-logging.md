@@ -119,11 +119,13 @@ Le variabili standard dell'exporter configurano endpoint e protocollo. Se
 con i valori dell'ambiente; non inserire l'host Alloy nel codice o nei file
 versionati.
 
-I controller registrano gli esiti delle operazioni e gli errori senza
-registrare i body. Il Worker registra l'avvio del consumer e l'elaborazione
-dei messaggi, includendo identificativo del messaggio, coda e routing key,
-ma non il payload. Gli identificativi sono attributi del log, non label
-Loki.
+Gli endpoint parametrizzati di `EventController` e `RecurringEventController`
+registrano i parametri ricevuti in JSON per finalità diagnostiche. I campi
+`Description` possono contenere dati personali: limitare accesso e
+conservazione dei log. Il Worker registra l'avvio del consumer e
+l'elaborazione dei messaggi, includendo identificativo del messaggio, coda e
+routing key, ma non il payload. Gli identificativi sono attributi del log,
+non label Loki.
 
 ### Publisher Python
 

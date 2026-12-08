@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -66,6 +67,10 @@ public class RecurringEventController : ControllerBase
     {        
         try
         {
+            _logger.LogInformation(
+                "{Action} request body: {RequestBody}",
+                nameof(EventWasCreated),
+                JsonSerializer.Serialize(request));
             EventWasCreated eventWasCreated = new EventWasCreated(
                 request.EventID,
                 request.EventTypeDescription,
@@ -91,6 +96,10 @@ public class RecurringEventController : ControllerBase
     {        
         try
         {
+            _logger.LogInformation(
+                "{Action} request body: {RequestBody}",
+                nameof(EventWasUpdated),
+                JsonSerializer.Serialize(request));
             EventWasUpdated eventWasUpdated = new EventWasUpdated(
                 request.EventID,
                 request.EventTypeDescription,
