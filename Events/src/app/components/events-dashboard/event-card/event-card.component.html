@@ -42,7 +42,7 @@
       </form>
     </mat-card-content>
 
-    <mat-card-actions *ngIf="!editing" align="end">
+    <mat-card-actions *ngIf="!editing && event.editable" align="end">
       <button mat-button type="button" (click)="startEditing()" [disabled]="operation.deleteStatus === 'pending'">
         Modifica
       </button>

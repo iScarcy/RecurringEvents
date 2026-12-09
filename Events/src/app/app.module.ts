@@ -16,7 +16,6 @@ import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { RouterModule, RouterState, Routes } from '@angular/router';
 import { RecurringEventsService } from './services/recurring-events.service';
 import { HttpClientModule } from '@angular/common/http';
-import { EventComponent } from './components/main-content/content/event/event.component';
 import { provideStore, StoreModule } from '@ngrx/store';
 import { eventsReducer } from './shared/store/events.reducer';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -51,7 +50,6 @@ registerLocaleData(localeIt);
     EventCardComponent,
     SidenavComponent,
     ToolbarComponent,
-    EventComponent,
    
     ConfirmComponent,
     EventsComponent,

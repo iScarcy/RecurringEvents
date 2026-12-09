@@ -7,5 +7,6 @@ export interface IEvents{
     description: string,
     typeID: number,
     entityTypeID : number,
+    editable:boolean,
     eventActionResult : EventActionResult
 }

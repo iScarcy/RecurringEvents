@@ -21,7 +21,7 @@ export class RecurringEventsService {
 
   getEvents():Observable<IEvents[]>{
     return this.httpEvents.get<IEventsDto[]>(this.config.baseApiUrl).pipe(
-      map(events => events.map(event => ({codEvent: event.eventID, type:event.eventType, date: event.dateEvent, description: event.description, typeID: event.eventTypeID, entityTypeID: event.entityTypeID, eventActionResult: EventActionResult.None})))
+      map(events => events.map(event => ({codEvent: event.eventID, type:event.eventType, date: event.dateEvent, description: event.description, typeID: event.eventTypeID, entityTypeID: event.entityTypeID, editable: event.editable, eventActionResult: EventActionResult.None})))
     );
   }
 
@@ -33,7 +33,7 @@ export class RecurringEventsService {
     }
     
    return this.httpEvents.put<Array<IEventsDto>>(this.config.baseApiUrl+"days", body).pipe(
-     map(events => events.map(event => ({codEvent: event.eventID, type:event.eventType, date: event.dateEvent, description: event.description, typeID: event.eventTypeID, entityTypeID: event.entityTypeID, eventActionResult: EventActionResult.None})))
+     map(events => events.map(event => ({codEvent: event.eventID, type:event.eventType, date: event.dateEvent, description: event.description, typeID: event.eventTypeID, entityTypeID: event.entityTypeID, editable: event.editable, eventActionResult: EventActionResult.None})))
     );
   }
 

@@ -4,5 +4,6 @@ export interface IEventsDto{
     description: string,
     eventTypeID : number,
     eventType : string,
-    entityTypeID     : number
+    entityTypeID     : number,
+    editable:boolean
 }

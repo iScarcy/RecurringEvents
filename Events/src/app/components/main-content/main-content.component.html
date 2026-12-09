@@ -2,11 +2,12 @@
 <h2>{{this.mainLabel}}</h2>
 
 <div fxLayout="row wrap" fxLayoutGap="16px grid">
-  <app-event 
+ 
+  <app-event-card 
       fxFlex="25%"
       fxFlex.xs="100%"
       fxFlex.sm="33%"
-    *ngFor="let evn of (this.events$ | async)?.events" [event]="evn" (eventUpdated)="eventUpdatedListener($event)">
+    *ngFor="let evn of (this.events$ | async)?.events" [event]="evn" >
 
-  </app-event>
+  </app-event-card>
 </div>
