@@ -2,20 +2,26 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { RecurringEventsService } from 'src/app/services/recurring-events.service';
 import {
-  CHANGE_EVENT_DATE,
-  changeDateEventSuccess,
+  deleteEvent,
+  deleteEventFailure,
+  deleteEventSuccess,
   LOAD_EVENTS,
   LOAD_EVENTS_BY_DAYS,
-  loadeventssuccess
+  loadeventssuccess,
+  updateEvent,
+  updateEventFailure,
+  updateEventSuccess
 } from './events.actions';
-import { catchError, exhaustMap, map, Observable, of } from 'rxjs';
-import {
-  IChangeEventDateRequestModel,
-  IDaysEventStoreRequestModel,
-  IEventTypeRequestModel,
-  IEventTypeStoreRequestModel,
-} from './events.model';
+import { catchError, exhaustMap, map, mergeMap, of } from 'rxjs';
+import { IDaysEventStoreRequestModel, IEventTypeStoreRequestModel } from './events.model';
 
+function formatLocalDateTime(value: Date): string {
+  const date = new Date(value);
+  const pad = (part: number): string => String(part).padStart(2, '0');
+
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+    + `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
 
 @Injectable()
 export class EventEffects {
@@ -46,65 +52,34 @@ export class EventEffects {
       })
     )
   );
-   
- /*
-  changeDateEvent$ = createEffect(() =>
+  updateEvent$ = createEffect(() =>
     this.action$.pipe(
-      ofType(CHANGE_EVENT_DATE),
-      exhaustMap((action: IChangeEventDateRequestModel) => {
-        if (action.data.typeEvent == 0) {
-          return this.addressbookService
-            .changeEventDate({
-              codEvent: action.data.codEvent,
-              dateEvent: action.data.dateEvent,
-              typeEvent: action.data.typeEvent,
-            })
-            .pipe(
-              catchError((error) => of(`Bad Promise ok ok ok: ${error}`)),
-              map((data) => {
-                return changeDateEventSuccess({
-                  event: {
-                    codEvent: action.data.codEvent,
-                    type: action.data.typeEvent,
-                    date: action.data.dateEvent,
-                    description: 'string',
-                    eventActionResult:
-                      data == null
-                        ? EventActionResult.Success
-                        : EventActionResult.Error,
-                  },
-                });
-              })
-            );
-        } else {
-          return this.eventService
-            .changeEventDate({
-              codEvent: action.data.codEvent,
-              dateEvent: action.data.dateEvent,
-              typeEvent: action.data.typeEvent,
-            })
-            .pipe(
-              catchError((error) => of(`Bad Promise ok ok ok: ${error}`)),
-              map((data) => {
-                return changeDateEventSuccess({
-                  event: {
-                    codEvent: action.data.codEvent,
-                    type: action.data.typeEvent,
-                    date: action.data.dateEvent,
-                    description: 'string',
-                    eventActionResult:
-                      data == null
-                        ? EventActionResult.Success
-                        : EventActionResult.Error,
-                  },
-                });
-              })
-            );
-        }
+      ofType(updateEvent),
+      mergeMap(({ event }) => {
+        const dateEvent = formatLocalDateTime(event.date);
+        return this.eventService.updateEvent(event, {
+          eventID: event.codEvent,
+          eventType: event.typeID,
+          dateEvent,
+          description: event.description
+        }).pipe(
+          map(() => updateEventSuccess({ event })),
+          catchError(() => of(updateEventFailure({ event })))
+        );
       })
     )
   );
-*/
+
+  deleteEvent$ = createEffect(() =>
+    this.action$.pipe(
+      ofType(deleteEvent),
+      mergeMap(({ event }) => this.eventService.deleteEvent(event).pipe(
+        map(() => deleteEventSuccess({ event })),
+        catchError(() => of(deleteEventFailure({ event })))
+      ))
+    )
+  );
+
   constructor(
     private action$: Actions,
     private eventService: RecurringEventsService   

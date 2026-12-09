@@ -1,7 +1,19 @@
 import { createFeatureSelector, createSelector } from "@ngrx/store";
-import { IEventsModel, IMonthlyEventSummary } from "./events.model";
+import {
+    IEventOperationState,
+    IEventsModel,
+    IMonthlyEventSummary,
+    initialEventOperationState,
+    getEventOperationKey
+} from "./events.model";
+import { IEvents } from "src/app/models/interfaces/IEvents";
 
 export const selectEventsState = createFeatureSelector<IEventsModel>("events");
+
+export const selectEventOperation = (event: Pick<IEvents, 'codEvent' | 'typeID'>) =>
+    createSelector(selectEventsState, (state): IEventOperationState =>
+        state.eventOperations[getEventOperationKey(event)] ?? initialEventOperationState
+    );
 
 export const selectEventsByType = (type: string) =>
     createSelector(selectEventsState, (state) =>

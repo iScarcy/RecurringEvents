@@ -10,7 +10,7 @@ public class RecurringEvent
     public DateTime DateEvent { get; set; }
     public int EventTypeID { get; set; }
     public string EventType { get; set; } = string.Empty;
-
     public bool Editable	 { get; set; }
+    public DateTime? DateUpdate {get; set;}
   
 }

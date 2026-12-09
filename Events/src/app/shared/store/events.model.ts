@@ -1,11 +1,25 @@
-import { EventActionResult } from "src/app/models/enums/eventActionResult";
-import { IChangeEventDate } from "src/app/models/interfaces/IChangeEventDate";
 import { IDaysEvents } from "src/app/models/interfaces/IDaysEvents";
 import { IEvents } from "src/app/models/interfaces/IEvents";
 
-export interface IEventsModel{
-    events:IEvents[] 
-   
+export type EventRequestStatus = 'idle' | 'pending' | 'success' | 'error';
+
+export interface IEventOperationState {
+    updateStatus: EventRequestStatus;
+    deleteStatus: EventRequestStatus;
+}
+
+export interface IEventsModel {
+    events: IEvents[];
+    eventOperations: Record<string, IEventOperationState>;
+}
+
+export const initialEventOperationState: IEventOperationState = {
+    updateStatus: 'idle',
+    deleteStatus: 'idle'
+};
+
+export function getEventOperationKey(event: Pick<IEvents, 'codEvent' | 'typeID'>): string {
+    return JSON.stringify([event.codEvent, event.typeID]);
 }
 
 export interface IEventTypeSummary {
@@ -38,8 +52,4 @@ export interface IEventTypeStoreRequestModel extends IStoreRequest{
 
 export interface IDaysEventStoreRequestModel extends IStoreRequest{
     data: IDaysEvents
-}
-
-export interface IChangeEventDateRequestModel extends IStoreRequest{
-    data: IChangeEventDate
 }

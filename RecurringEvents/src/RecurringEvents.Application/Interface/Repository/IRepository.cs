@@ -8,7 +8,7 @@ public interface IRepository<T> where T : class
    
 {
     Task<IEnumerable<T>> GetAll();
-    
+
     Task<T> GetByID(int ID) ;
 
     Task<IEnumerable<T>> Where(string key, string value);

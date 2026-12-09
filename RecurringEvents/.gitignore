@@ -22,7 +22,7 @@ src/RecurringEvents.Reminder/obj
 src/RecurringEvents.Web/RecurringEvents.Web.csproj.user
 src/RecurringEvents.Web/appsettings.Development.json
 src/RecurringEvents.Web/appsettings.json
-
+src/RecurringEvents.Web/*.txt
 test/RecurringEvents.Tests/obj
 test/RecurringEvents.Tests/bin
 

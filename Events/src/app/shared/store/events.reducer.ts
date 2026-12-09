@@ -1,39 +1,77 @@
-import { ActionReducerMap, createReducer,on } from "@ngrx/store";
+import { createReducer, on } from "@ngrx/store";
 import { initialState } from "./events.state";
-import {changeDateEventSuccess, loadevents, loadeventssuccess} from "./events.actions";
-import { EventActionResult } from "src/app/models/enums/eventActionResult";
-import { IEvents } from "src/app/models/interfaces/IEvents";
+import {
+    deleteEvent,
+    deleteEventFailure,
+    deleteEventSuccess,
+    loadeventssuccess,
+    updateEvent,
+    updateEventFailure,
+    updateEventSuccess
+} from "./events.actions";
+import { getEventOperationKey, IEventOperationState, EventRequestStatus } from "./events.model";
+
+const operationState = (
+    updateStatus: EventRequestStatus,
+    deleteStatus: EventRequestStatus
+): IEventOperationState => ({ updateStatus, deleteStatus });
 
 const _eventsReducer = createReducer(
     initialState,
-  
-    on(changeDateEventSuccess, (state,action) => {
-        
-        const index = state.events.findIndex((x) => x.codEvent == action.event.codEvent)      
-        let newEvents = [...state.events];
-        console.log(newEvents[index]);
-        
-       let event:IEvents = {
-            codEvent:newEvents[index].codEvent,
-            type: newEvents[index].type,
-            date: action.event.date,
-            description: newEvents[index].description,
-            typeID: newEvents[index].typeID,
-            entityTypeID: newEvents[index].entityTypeID,
-            eventActionResult : action.event.eventActionResult
+
+    on(updateEvent, (state, { event }) => ({
+        ...state,
+        eventOperations: {
+            ...state.eventOperations,
+            [getEventOperationKey(event)]: operationState('pending', 'idle')
         }
-       
-        newEvents[index] = event;
-        
+    })),
+    on(updateEventSuccess, (state, { event }) => ({
+        ...state,
+        events: state.events.map((storedEvent) =>
+            getEventOperationKey(storedEvent) === getEventOperationKey(event) ? event : storedEvent
+        ),
+        eventOperations: {
+            ...state.eventOperations,
+            [getEventOperationKey(event)]: operationState('success', 'idle')
+        }
+    })),
+    on(updateEventFailure, (state, { event }) => ({
+        ...state,
+        eventOperations: {
+            ...state.eventOperations,
+            [getEventOperationKey(event)]: operationState('error', 'idle')
+        }
+    })),
+    on(deleteEvent, (state, { event }) => ({
+        ...state,
+        eventOperations: {
+            ...state.eventOperations,
+            [getEventOperationKey(event)]: operationState('idle', 'pending')
+        }
+    })),
+    on(deleteEventSuccess, (state, { event }) => {
+        const eventOperations = { ...state.eventOperations };
+        delete eventOperations[getEventOperationKey(event)];
         return {
-            events:newEvents
+            ...state,
+            events: state.events.filter(
+                (storedEvent) => getEventOperationKey(storedEvent) !== getEventOperationKey(event)
+            ),
+            eventOperations
+        };
+    }),
+    on(deleteEventFailure, (state, { event }) => ({
+        ...state,
+        eventOperations: {
+            ...state.eventOperations,
+            [getEventOperationKey(event)]: operationState('idle', 'error')
         }
-    }),  
-    on(loadeventssuccess, (state,action)=>{
-         return {
-            events:action.events
-        }
-    })
+    })),
+    on(loadeventssuccess, (state, action) => ({
+        ...state,
+        events: action.events
+    }))
 )
 
 export function eventsReducer(state: any, action: any) {

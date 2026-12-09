@@ -6,7 +6,7 @@
       fxFlex="25%"
       fxFlex.xs="100%"
       fxFlex.sm="33%"
-    *ngFor="let evn of (this.events$ | async)?.events" [event]="evn" (changeDateEmitter)="changeDateEmitterListener($event)">
+    *ngFor="let evn of (this.events$ | async)?.events" [event]="evn" (eventUpdated)="eventUpdatedListener($event)">
 
   </app-event>
 </div>

@@ -24,6 +24,7 @@ namespace RecurringEvents.Application.Service
 
         public async Task<Event> CreateEvent(Event eventToCreate)
         {
+            eventToCreate.Enable = true;
             return await _repository.Insert(eventToCreate);  
         }
 
@@ -40,14 +41,16 @@ namespace RecurringEvents.Application.Service
                 throw new Exception($"Tipo evento con ID ${eventTypeID} non trovato per l'evento ${objID}");
             }
             
-            await _repository.Delete("ID", item.ID.ToString());
+            item.DateUpdate = DateTime.UtcNow;
+            item.Enable = false;
+            await _repository.Update(item);
         }
 
       
         public async Task<IEnumerable<RecurringEvent>> GetAll()
         {
-           IEnumerable<RecurringEvent> events =  await _recurringEventRepository.GetAll();
-           return events;
+           return await _recurringEventRepository.GetAll();
+ 
         }
  
 
@@ -73,7 +76,8 @@ namespace RecurringEvents.Application.Service
              item.DateEvent = eventToUpdate.DateEvent;
              item.Description = eventToUpdate.Description;
              item.EventType = eventToUpdate.EventType;
-
+             item.DateUpdate = DateTime.UtcNow;
+             item.Enable = true;
             await _repository.Update(item);
         }
 

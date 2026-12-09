@@ -10,6 +10,7 @@ import { MaterialModule } from 'src/app/shared/material.module';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { MainContentComponent } from './components/main-content/main-content.component';
 import { EventsDashboardComponent } from './components/events-dashboard/events-dashboard.component';
+import { EventCardComponent } from './components/events-dashboard/event-card/event-card.component';
 import { SidenavComponent } from './components/sidenav/sidenav.component';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { RouterModule, RouterState, Routes } from '@angular/router';
@@ -47,6 +48,7 @@ registerLocaleData(localeIt);
     AppComponent,
     MainContentComponent,
     EventsDashboardComponent,
+    EventCardComponent,
     SidenavComponent,
     ToolbarComponent,
     EventComponent,

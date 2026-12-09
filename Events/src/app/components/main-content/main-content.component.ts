@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { Observable, take } from 'rxjs';
 import { IEvents } from 'src/app/models/interfaces/IEvents';
 import { RecurringEventsService } from 'src/app/services/recurring-events.service';
-import { changeDateEvent, loadevents, loadeventsByDays, loadeventssuccess } from 'src/app/shared/store/events.actions';
+import { loadevents, loadeventsByDays, updateEvent } from 'src/app/shared/store/events.actions';
 import { IEventsModel, IEventTypeRequestModel } from 'src/app/shared/store/events.model';
 import { selectEventsByType, selectEventsState } from 'src/app/shared/store/events.selector';
 import { DateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
@@ -13,7 +13,6 @@ import { DateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { IDaysEvents } from 'src/app/models/interfaces/IDaysEvents';
-import { IChangeEventDate } from 'src/app/models/interfaces/IChangeEventDate';
 import { DatePipe } from '@angular/common';
 import { getRouterInfo } from 'src/app/shared/store/Router/Router.Selector';
 import { AppStateModel } from 'src/app/shared/store/Global/AppState.model';
@@ -162,9 +161,8 @@ export class MainContentComponent implements OnInit {
     }    
   }
   
-  changeDateEmitterListener(event:IChangeEventDate){
-    
-    this.store.dispatch(changeDateEvent({data: event}));
+  eventUpdatedListener(event: IEvents){
+    this.store.dispatch(updateEvent({ event }));
   }
 
   public dateRangeChange(dateRangeStart: HTMLInputElement, dateRangeEnd: HTMLInputElement) {

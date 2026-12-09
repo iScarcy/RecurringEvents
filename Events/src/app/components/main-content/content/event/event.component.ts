@@ -1,9 +1,6 @@
-import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
-import { IChangeEventDate } from '../../../../models/interfaces/IChangeEventDate';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { IEvents } from '../../../../models/interfaces/IEvents';
-import { DatePipe } from '@angular/common';
 import { EventActionResult } from 'src/app/models/enums/eventActionResult';
-import { Observable } from 'rxjs';
 
 
 
@@ -37,7 +34,7 @@ export class EventComponent implements OnInit {
   }  ;
 
 
-  @Output() public changeDateEmitter:EventEmitter<IChangeEventDate> = new EventEmitter();
+  @Output() public eventUpdated = new EventEmitter<IEvents>();
 
   public getEventType(type:number):string
   {
@@ -52,12 +49,10 @@ export class EventComponent implements OnInit {
 
 
   public changeDate(event:IEvents, dataEvent: Date):void{
-    
-    this.changeDateEmitter.emit({
-      codEvent: this.event.codEvent,
-      dateEvent: dataEvent,
-      typeEvent: this.event.type
-    });        
+    this.eventUpdated.emit({
+      ...this.event,
+      date: dataEvent
+    });
   }
 
   
