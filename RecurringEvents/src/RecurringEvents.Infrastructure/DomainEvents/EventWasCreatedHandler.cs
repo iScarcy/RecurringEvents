@@ -37,7 +37,8 @@ namespace RecurringEvents.Infrastructure.DomainEvents
                 EventID = request.EventID,
                 EventType = eventTypes.ID,
                 DateEvent = request.DateEvent,
-                Description = request.Description
+                Description = request.Description,
+                Enable = true
             };
            
             

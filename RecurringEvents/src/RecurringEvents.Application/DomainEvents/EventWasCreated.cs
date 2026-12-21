@@ -29,7 +29,7 @@ namespace RecurringEvents.Application.DomainEvents
             this.EventType = eventType;
             this.DateEvent = dateEvent;
             this.Description = description;
-                                    
+                                 
         }
     }
 }
