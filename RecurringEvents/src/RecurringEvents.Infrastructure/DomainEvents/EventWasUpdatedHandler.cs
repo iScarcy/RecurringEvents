@@ -29,11 +29,26 @@ public class EventWasUpdatedHandler : IRequestHandler<EventWasUpdated>
             Event envt = _dbContext.Events.Where(x => x.EventID == request.EventID && x.EventType == eventTypes.ID).FirstOrDefault();
             if(envt == null)
             {
-                throw new Exception("Event not found");
+                 
+                   Event newEnvt = new Event
+                    {
+                        EventID = request.EventID,
+                        EventType = eventTypes.ID,
+                        DateEvent = request.DateEvent,
+                        Description = request.Description,
+                        Enable = true
+                    };
+                
+                    
+                    await _dbContext.Events.AddAsync(newEnvt);
+                    await _dbContext.SaveChangesAsync();
+                    return;
+
             }
             envt.EventType = eventTypes.ID;
             envt.DateEvent = request.DateEvent;
             envt.Description = request.Description;
+            envt.DateUpdate = DateTime.UtcNow;
             _dbContext.Events.Update(envt);
             await _dbContext.SaveChangesAsync();
 
