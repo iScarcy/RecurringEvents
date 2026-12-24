@@ -26,10 +26,11 @@ var builder = new ConfigurationBuilder();
     var configRabbitSettings = config.GetSection("RabbitSettings");
     configRabbitSettings.Bind(optsRabbitSettings);
 
+    
     var connectionString = config.GetConnectionString("DefaultConnection")
         ?? throw new InvalidOperationException(
             "Connection string 'DefaultConnection' is not configured.");
-
+    
     var services = new ServiceCollection();
     services.AddInfrastructure(connectionString);
     services.AddMediatR(cfg =>
@@ -73,6 +74,11 @@ logger.LogInformation(
     "Waiting for messages from {MessagingDestinationName}.",
     optsRabbitSettings.EventQueue);
 
+var jsonOptions = new JsonSerializerOptions
+{
+    PropertyNameCaseInsensitive = true
+};
+
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (model, ea) =>
 {
@@ -81,13 +87,13 @@ consumer.ReceivedAsync += async (model, ea) =>
     {
         byte[] body = ea.Body.ToArray();
         var message = Encoding.UTF8.GetString(body);
-        var msg = JsonSerializer.Deserialize<Message>(message)
+        var msg = JsonSerializer.Deserialize<Message>(message, jsonOptions)
             ?? throw new JsonException("The message payload is empty or invalid.");
-        messageId = msg.MessageId;
+       
 
         logger.LogInformation(
-            "Received event message {MessagingMessageId} for {MessagingDestinationName} with routing key {RoutingKey}.",
-            messageId,
+            "Received event message  {MessagingDestinationName} with routing key {RoutingKey}.",
+            
             optsRabbitSettings.EventQueue,
             ea.RoutingKey);
 
@@ -104,9 +110,8 @@ consumer.ReceivedAsync += async (model, ea) =>
     {
         logger.LogError(
             ex,
-            "Failed to process RabbitMQ message {MessagingMessageId} from {MessagingDestinationName} with routing key {RoutingKey}.",
-            messageId,
-            optsRabbitSettings.EventQueue,
+            "Failed to process RabbitMQ message  from {MessagingDestinationName} with routing key {RoutingKey}.",
+             optsRabbitSettings.EventQueue,
             ea.RoutingKey);
         throw;
     }

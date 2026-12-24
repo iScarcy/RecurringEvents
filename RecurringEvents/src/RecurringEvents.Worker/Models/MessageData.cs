@@ -5,10 +5,7 @@ namespace RecurringEvents.Worker.Models;
 public class MessageData
 {
     [JsonPropertyName("eventId")]
-    public required Guid EventId { get; set; }
-
-    [JsonPropertyName("personId")]
-    public required Guid PersonId { get; set; }
+    public required string EventId { get; set; }
 
     [JsonPropertyName("eventType")]
     public required string EventType { get; set; }

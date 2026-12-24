@@ -27,7 +27,7 @@ public class EventService
 
         switch (routingKey)
         {
-            case "adressbook.event.created":
+            case "addressbook.event.created":
                 await _mediator.Send(
                     new EventWasCreated(
                         eventId,
@@ -37,7 +37,7 @@ public class EventService
                     cancellationToken);
                 break;
 
-            case "adressbook.event.updated":
+            case "addressbook.event.updated":
                 await _mediator.Send(
                     new EventWasUpdated(
                         eventId,
