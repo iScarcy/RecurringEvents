@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using System.Runtime.InteropServices;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using OpenTelemetry.Logs;
@@ -119,5 +120,33 @@ consumer.ReceivedAsync += async (model, ea) =>
 
 await channel.BasicConsumeAsync(optsRabbitSettings.EventQueue, autoAck: false, consumer: consumer);
 
-Console.WriteLine(" Press [enter] to exit.");
-Console.ReadLine();
+using var cancellationTokenSource = new CancellationTokenSource();
+
+using var sigTerm = PosixSignalRegistration.Create(
+    PosixSignal.SIGTERM,
+    context =>
+    {
+        context.Cancel = true;
+        cancellationTokenSource.Cancel();
+    });
+
+using var sigInt = PosixSignalRegistration.Create(
+    PosixSignal.SIGINT,
+    context =>
+    {
+        context.Cancel = true;
+        cancellationTokenSource.Cancel();
+    });
+
+logger.LogInformation("Worker started. Waiting for messages.");
+
+try
+{
+    await Task.Delay(Timeout.Infinite, cancellationTokenSource.Token);
+}
+catch (OperationCanceledException)
+{
+    logger.LogInformation("Worker stopping...");
+}
+
+logger.LogInformation("Worker stopped.");
