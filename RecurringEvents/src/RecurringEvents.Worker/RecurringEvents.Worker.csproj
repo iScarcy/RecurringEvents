@@ -19,4 +19,10 @@
     <ProjectReference Include="..\RecurringEvents.Application\RecurringEvents.Application.csproj" />
     <ProjectReference Include="..\RecurringEvents.Infrastructure\RecurringEvents.Infrastructure.csproj" />
   </ItemGroup>
+  <ItemGroup>
+  <None Update="appsettings.json">
+    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+  </None>
+</ItemGroup>
 </Project>
